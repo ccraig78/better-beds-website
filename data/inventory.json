@@ -554,7 +554,7 @@
       "price": 2500,
       "currency": "USD",
       "includes": "Bed only",
-      "status": "available",
+      "status": "sold",
       "features": [
         {
           "name": "Rear wheel setup",
@@ -626,7 +626,7 @@
       "price": 1000,
       "currency": "USD",
       "includes": "Tailgate only; camera not included",
-      "status": "available",
+      "status": "sold",
       "features": [
         {
           "name": "Step",
