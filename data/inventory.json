@@ -960,6 +960,57 @@
       "url": "ford-super-duty-2011-2016-king-ranch-short-bed-star-white.html",
       "imageWidth": 2048,
       "imageHeight": 1536
+    },
+    {
+      "id": "chevy-silverado-2007-2014-eight-foot-white-long-bed",
+      "title": "2007–2014 Chevy Silverado 1500 / 2500 / 3500 8' long bed",
+      "make": "Chevy",
+      "models": "Silverado 1500 / 2500 / 3500",
+      "years": "2007–2014",
+      "productType": "Beds",
+      "bedLength": "8'",
+      "bedStyle": "Long bed",
+      "color": "White",
+      "condition": "Used condition",
+      "category": "Used truck beds",
+      "price": 2000,
+      "currency": "USD",
+      "includes": "Bed only; tailgate and lights may be available, sold separately",
+      "status": "available",
+      "features": [
+        {
+          "name": "Overall condition",
+          "value": "Good condition"
+        },
+        {
+          "name": "Damage",
+          "value": "One small dent above the fuel door"
+        },
+        {
+          "name": "Rust",
+          "value": "No rust"
+        },
+        {
+          "name": "History",
+          "value": "No previous repairs"
+        },
+        {
+          "name": "Body filler",
+          "value": "No bondo"
+        },
+        {
+          "name": "Finish",
+          "value": "Factory paint"
+        },
+        {
+          "name": "Tailgate and lights",
+          "value": "May be available, sold separately; confirm availability and pricing"
+        }
+      ],
+      "image": null,
+      "imageAlt": null,
+      "photos": [],
+      "url": "chevy-silverado-2007-2014-eight-foot-white-long-bed.html"
     }
   ]
 }
