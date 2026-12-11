@@ -867,6 +867,99 @@
         }
       ],
       "url": "ford-f250-eight-foot-srw-red.html"
+    },
+    {
+      "id": "ford-super-duty-2011-2016-king-ranch-short-bed-star-white",
+      "title": "2011–2016 Ford F-250 / F-350 Super Duty King Ranch 6'9\" short bed",
+      "make": "Ford",
+      "models": "F-250 / F-350 Super Duty King Ranch",
+      "years": "2011–2016",
+      "productType": "Beds",
+      "bedLength": "6'9\"",
+      "bedStyle": "Short bed",
+      "color": "Star White",
+      "condition": "Used condition",
+      "category": "Used truck beds",
+      "price": 2500,
+      "currency": "USD",
+      "includes": "Bed only; no tailgate or lights available",
+      "status": "available",
+      "features": [
+        {
+          "name": "Trim",
+          "value": "King Ranch"
+        },
+        {
+          "name": "Overall condition",
+          "value": "Very good condition"
+        },
+        {
+          "name": "History",
+          "value": "No previous repairs"
+        },
+        {
+          "name": "Body filler",
+          "value": "No bondo"
+        },
+        {
+          "name": "Rust",
+          "value": "No rust"
+        },
+        {
+          "name": "Finish",
+          "value": "Factory paint"
+        },
+        {
+          "name": "Tailgate",
+          "value": "Not available"
+        },
+        {
+          "name": "Lights",
+          "value": "Not available"
+        }
+      ],
+      "image": "assets/images/inventory/ford-super-duty-2011-2016-king-ranch-star-white-driver-side.jpg",
+      "imageAlt": "Star White Ford F-250 / F-350 King Ranch short bed, fuel-door side with tan lower accent and FX4 decal",
+      "photos": [
+        {
+          "src": "assets/images/inventory/ford-super-duty-2011-2016-king-ranch-star-white-driver-side.jpg",
+          "alt": "Star White Ford F-250 / F-350 King Ranch short bed, fuel-door side with tan lower accent and FX4 decal",
+          "caption": "Fuel-door side and tan lower accent.",
+          "width": 2048,
+          "height": 1536
+        },
+        {
+          "src": "assets/images/inventory/ford-super-duty-2011-2016-king-ranch-star-white-passenger-side.jpg",
+          "alt": "Opposite side of the Star White Ford Super Duty King Ranch 6-foot-9-inch short bed with tan lower accent",
+          "caption": "Opposite side and front corner.",
+          "width": 2048,
+          "height": 1536
+        },
+        {
+          "src": "assets/images/inventory/ford-super-duty-2011-2016-king-ranch-star-white-interior.jpg",
+          "alt": "Interior of the used Ford Super Duty King Ranch short bed showing the bed floor and wheel housings",
+          "caption": "Bed floor and interior.",
+          "width": 1536,
+          "height": 2048
+        },
+        {
+          "src": "assets/images/inventory/ford-super-duty-2011-2016-king-ranch-star-white-underside.jpg",
+          "alt": "Underside of the Ford Super Duty King Ranch short bed showing its floor and crossmembers while raised on a forklift",
+          "caption": "Underside, floor and crossmembers.",
+          "width": 2048,
+          "height": 1536
+        },
+        {
+          "src": "assets/images/inventory/ford-super-duty-2011-2016-king-ranch-star-white-front-panel.jpg",
+          "alt": "Front wall of the Star White Ford Super Duty King Ranch short bed while raised on a forklift",
+          "caption": "Front panel and bed corners.",
+          "width": 2048,
+          "height": 1536
+        }
+      ],
+      "url": "ford-super-duty-2011-2016-king-ranch-short-bed-star-white.html",
+      "imageWidth": 2048,
+      "imageHeight": 1536
     }
   ]
 }

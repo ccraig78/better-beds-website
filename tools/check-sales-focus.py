@@ -20,9 +20,17 @@ class Links(HTMLParser):
         if tag=='a': self.links.append(a.get('href'))
 
 terms=r'\brepair(?:s|ed|ing)?\b|\b(?:re)?paint(?:s|ed|ing)?\b|\brefinish(?:ed|ing)?\b|\brestoration\b|\bbody[ -]?work\b|prepared older|older inventory'
+def check_sales_copy(source,label):
+    # Owner-supplied condition facts describe a listed item, not work for hire.
+    # Keep service offers forbidden even when they use the same vocabulary.
+    assert not re.search(r'(?:repair\w*|paint\w*|refinish\w*)[^.<>\n]{0,60}\bservices?\b|\bservices?\b[^.<>\n]{0,60}(?:repair\w*|paint\w*|refinish\w*)',source,re.I),label+': service offer'
+    for fact in ('No previous repairs','Factory paint'):
+        source=source.replace(fact,'')
+    assert not re.search(terms,source,re.I),label+': obsolete service promotion'
+
 for path in ROOT.glob('*.html'):
     source=path.read_text()
-    assert not re.search(terms,source,re.I),path.name+': obsolete service promotion'
+    check_sales_copy(source,path.name)
     if path.name in retired:
         assert '<meta name="robots" content="noindex, follow">' in source,path.name
         assert 'http-equiv="refresh"' not in source,path.name+': crawlers must see noindex'
@@ -35,7 +43,7 @@ for path in ROOT.glob('*.html'):
 
 for name in ['data/faq-knowledge.json','.well-known/agent.json','llms.txt']:
     data=(ROOT/name).read_text()
-    assert not re.search(terms,data,re.I),name+': obsolete service metadata'
+    check_sales_copy(data,name)
     assert not any(url in data for url in retired),name+': obsolete service URL'
 
 items=json.loads((ROOT/'data/inventory.json').read_text())['items']
