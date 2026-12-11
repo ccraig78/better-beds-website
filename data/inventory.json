@@ -867,6 +867,61 @@
         }
       ],
       "url": "ford-f250-eight-foot-srw-red.html"
+    },
+    {
+      "id": "ford-super-duty-2011-2016-king-ranch-short-bed-star-white",
+      "title": "2011–2016 Ford F-250 / F-350 Super Duty King Ranch 6'9\" short bed",
+      "make": "Ford",
+      "models": "F-250 / F-350 Super Duty King Ranch",
+      "years": "2011–2016",
+      "productType": "Beds",
+      "bedLength": "6'9\"",
+      "bedStyle": "Short bed",
+      "color": "Star White",
+      "condition": "Used condition",
+      "category": "Used truck beds",
+      "price": 2500,
+      "currency": "USD",
+      "includes": "Bed only; no tailgate or lights available",
+      "status": "available",
+      "features": [
+        {
+          "name": "Trim",
+          "value": "King Ranch"
+        },
+        {
+          "name": "Overall condition",
+          "value": "Very good condition"
+        },
+        {
+          "name": "History",
+          "value": "No previous repairs"
+        },
+        {
+          "name": "Body filler",
+          "value": "No bondo"
+        },
+        {
+          "name": "Rust",
+          "value": "No rust"
+        },
+        {
+          "name": "Finish",
+          "value": "Factory paint"
+        },
+        {
+          "name": "Tailgate",
+          "value": "Not available"
+        },
+        {
+          "name": "Lights",
+          "value": "Not available"
+        }
+      ],
+      "image": null,
+      "imageAlt": null,
+      "photos": [],
+      "url": "ford-super-duty-2011-2016-king-ranch-short-bed-star-white.html"
     }
   ]
 }

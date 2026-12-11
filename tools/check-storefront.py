@@ -44,7 +44,8 @@ for path in ['index.html','inventory.html']:
     else: assert {c['id'] for c in page.cards}==set(stock)
     for card in page.cards:
         item=stock[card['id']]
-        assert card['image']==item['image'],item['id']+': incorrect photo'
+        placeholder='assets/images/inventory/photo-coming-soon.svg' if item['productType']=='Beds' else 'assets/images/inventory/part-photo-coming-soon.svg'
+        assert card['image']==(item['image'] or placeholder),item['id']+': incorrect photo'
         assert all(link==item['url'] for link in card['links']),item['id']+': incorrect detail link'
         for value in [item['years'],item['color'],item['condition'],item['includes'],'$'+format(item['price'],',.0f')]:
             assert value in card['text'],(item['id'],value)
