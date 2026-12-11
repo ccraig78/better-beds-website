@@ -918,10 +918,48 @@
           "value": "Not available"
         }
       ],
-      "image": null,
-      "imageAlt": null,
-      "photos": [],
-      "url": "ford-super-duty-2011-2016-king-ranch-short-bed-star-white.html"
+      "image": "assets/images/inventory/ford-super-duty-2011-2016-king-ranch-star-white-driver-side.jpg",
+      "imageAlt": "Star White Ford F-250 / F-350 King Ranch short bed, fuel-door side with tan lower accent and FX4 decal",
+      "photos": [
+        {
+          "src": "assets/images/inventory/ford-super-duty-2011-2016-king-ranch-star-white-driver-side.jpg",
+          "alt": "Star White Ford F-250 / F-350 King Ranch short bed, fuel-door side with tan lower accent and FX4 decal",
+          "caption": "Fuel-door side and tan lower accent.",
+          "width": 2048,
+          "height": 1536
+        },
+        {
+          "src": "assets/images/inventory/ford-super-duty-2011-2016-king-ranch-star-white-passenger-side.jpg",
+          "alt": "Opposite side of the Star White Ford Super Duty King Ranch 6-foot-9-inch short bed with tan lower accent",
+          "caption": "Opposite side and front corner.",
+          "width": 2048,
+          "height": 1536
+        },
+        {
+          "src": "assets/images/inventory/ford-super-duty-2011-2016-king-ranch-star-white-interior.jpg",
+          "alt": "Interior of the used Ford Super Duty King Ranch short bed showing the bed floor and wheel housings",
+          "caption": "Bed floor and interior.",
+          "width": 1536,
+          "height": 2048
+        },
+        {
+          "src": "assets/images/inventory/ford-super-duty-2011-2016-king-ranch-star-white-underside.jpg",
+          "alt": "Underside of the Ford Super Duty King Ranch short bed showing its floor and crossmembers while raised on a forklift",
+          "caption": "Underside, floor and crossmembers.",
+          "width": 2048,
+          "height": 1536
+        },
+        {
+          "src": "assets/images/inventory/ford-super-duty-2011-2016-king-ranch-star-white-front-panel.jpg",
+          "alt": "Front wall of the Star White Ford Super Duty King Ranch short bed while raised on a forklift",
+          "caption": "Front panel and bed corners.",
+          "width": 2048,
+          "height": 1536
+        }
+      ],
+      "url": "ford-super-duty-2011-2016-king-ranch-short-bed-star-white.html",
+      "imageWidth": 2048,
+      "imageHeight": 1536
     }
   ]
 }
