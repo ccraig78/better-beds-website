@@ -1396,3 +1396,10 @@ figure {
     grid-column: 1/-1;
   }
 }
+
+.tag.sold-tag{background:#762d37;border-color:#762d37;color:#fff}
+.sold-notice{margin:20px 0;padding:18px 20px;border:1px solid #dfc4c8;border-left:4px solid #762d37;border-radius:5px;background:#fbf3f4}
+.sold-notice strong{display:block;color:#762d37;font-size:1.35rem}
+.sold-notice p{margin:6px 0 0}
+.sold-history-note{max-width:760px;margin:16px 0 26px}
+#sold-beds{scroll-margin-top:115px}

@@ -883,7 +883,7 @@
       "price": 2500,
       "currency": "USD",
       "includes": "Bed only; no tailgate or lights available",
-      "status": "available",
+      "status": "sold",
       "features": [
         {
           "name": "Trim",
@@ -959,7 +959,8 @@
       ],
       "url": "ford-super-duty-2011-2016-king-ranch-short-bed-star-white.html",
       "imageWidth": 2048,
-      "imageHeight": 1536
+      "imageHeight": 1536,
+      "keepSoldListing": true
     },
     {
       "id": "chevy-silverado-2007-2014-eight-foot-white-long-bed",
@@ -976,7 +977,7 @@
       "price": 2000,
       "currency": "USD",
       "includes": "Bed only; tailgate and lights may be available, sold separately",
-      "status": "available",
+      "status": "sold",
       "features": [
         {
           "name": "Overall condition",
@@ -1041,7 +1042,8 @@
       ],
       "url": "chevy-silverado-2007-2014-eight-foot-white-long-bed.html",
       "imageWidth": 2048,
-      "imageHeight": 1536
+      "imageHeight": 1536,
+      "keepSoldListing": true
     }
   ]
 }

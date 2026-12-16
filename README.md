@@ -47,7 +47,7 @@ The verified restore point immediately before the approved storefront rollout is
 ## Checks
 
 Run `python tools/build-site.py`, `node --check script.js`, `node --check faq-widget.js`, and `node tools/check-service-policy.cjs` before publication.
-Also run `python tools/check-storefront.py` to verify production indexing metadata, catalog data, featured stock and the storefront's empty/changed-inventory behavior.
+Run `python tools/check-sold-history.py` when changing sold items or their display. Also run `python tools/check-storefront.py` to verify production indexing metadata, catalog data, featured stock and the storefront's empty/changed-inventory behavior.
 
 ## Product search visibility
 
@@ -55,7 +55,7 @@ Each inventory item gets a unique static product page, a descriptive title and c
 
 Run `python tools/check-product-seo.py` after generating pages. The check verifies product data, stock markup, crawler rules, sitemap images, internal links and social previews.
 
-Use `status: "sold"` when a bed sells. Keep its original ID and URL: the item leaves available-inventory lists while its page remains accessible and shows SoldOut in structured data. `reserved` and other unavailable statuses use OutOfStock. Update the record promptly; do not reuse a sold item's URL for a different item. New product types need their condition and included-parts copy checked as described above.
+Use `status: "sold"` when a bed sells. Add `keepSoldListing: true` when the owner wants a bed visible as past stock: it appears in a clearly labeled Sold beds section on Used Beds, linked from the inventory tabs. Sold cards stay outside available-stock filters and counts. Their displayed prices are last listed asking prices, not verified sale prices. Keep its original ID and URL: the item leaves available-inventory lists while its page remains accessible and shows SoldOut in structured data. `reserved` and other unavailable statuses use OutOfStock. Update the record promptly; do not reuse a sold item's URL for a different item. New product types need their condition and included-parts copy checked as described above.
 
 ## Beds available to order
 
