@@ -12,7 +12,7 @@ from xml.etree import ElementTree as ET
 from storefront import build_storefront
 
 ROOT=Path(__file__).resolve().parents[1]
-VERSION='20261113-sales-only-v1'
+VERSION='sold-history-v1'
 ORIGIN='https://betterbeds.pro/'
 PLACEHOLDER='assets/images/inventory/photo-coming-soon.svg'
 PART_PLACEHOLDER='assets/images/inventory/part-photo-coming-soon.svg'
@@ -65,6 +65,7 @@ faq=json.loads((ROOT/'data/faq-knowledge.json').read_text())
 available=[item for item in items if item.get('status')=='available']
 orderable=[item for item in items if is_orderable(item)]
 used_beds=[item for item in available if product_type(item)=='Beds' and condition_schema(item) in ('UsedCondition','RefurbishedCondition')]
+sold_beds=[item for item in items if item.get('status')=='sold' and product_type(item)=='Beds' and item.get('keepSoldListing')]
 assert all(product_type(item)=='Beds' for item in orderable), 'Available-to-order listings must be beds'
 assert all(item.get('price') is not None or is_orderable(item) for item in items), 'On-hand inventory needs a price'
 stock_summary='; '.join(f'{item["title"]}, {item["color"].lower()}, {item["condition"].lower()}, ${item["price"]:,.0f}, {item["includes"].lower()}'+(' ('+feature_summary(item)+')' if item.get('features') else '') for item in available)
@@ -105,13 +106,14 @@ def gallery(item):
     return f'''<section class="product-gallery" data-product-gallery aria-label="Item photos"><figure class="detail-image"><a data-gallery-full href="{esc(first['src'])}" target="_blank" rel="noopener" aria-label="Open full-size item photo in a new tab"><img data-gallery-main src="{esc(first['src'])}" alt="{esc(first['alt'])}" width="{first['width']}" height="{first['height']}" decoding="async"></a><figcaption><span data-gallery-caption aria-live="polite">{esc(first['caption'])}</span> {esc(item['includes'])}; pictured accessories are not necessarily included.</figcaption></figure><div class="photo-thumbnails" aria-label="Choose an item photo">{thumbs}</div><p class="gallery-note">Choose a thumbnail, or open the main photo full-size.</p></section>'''
 
 def card(item):
+    sold=item.get('status')=='sold'
     terms=' '.join(str(item.get(key,'')) for key in ['title','make','models','years','color','bedLength','bedStyle','condition','includes','category','productType'])+' '+length_aliases(item)+' '+feature_summary(item)
     specs=[item['color'],bed_spec(item),item['condition'],item['includes']]
     chips=''.join(f'<span>{esc(value)}</span>' for value in specs if value)
-    badge='<span class="tag order-tag">Available to order</span>' if is_orderable(item) else condition_badge(item)
+    badge='<span class="tag sold-tag">Sold</span>' if sold else ('<span class="tag order-tag">Available to order</span>' if is_orderable(item) else condition_badge(item))
     location='Not at our shop yet' if is_orderable(item) else 'Dallas, TX'
-    note='Confirm final price and arrival' if is_orderable(item) else 'Confirm availability'
-    return f'''<article class="product-card" data-inventory-item data-search="{esc(terms)}" data-type="{esc(product_type(item))}" data-make="{esc(item['make'])}" data-color="{esc(item['color'])}" data-bed-inches="{length_inches(item)}">
+    note='Last listed price · Sold' if sold else ('Confirm final price and arrival' if is_orderable(item) else 'Confirm availability')
+    return f'''<article class="product-card" {'data-sold-item' if sold else 'data-inventory-item'} data-search="{esc(terms)}" data-type="{esc(product_type(item))}" data-make="{esc(item['make'])}" data-color="{esc(item['color'])}" data-bed-inches="{length_inches(item)}">
       <a class="product-media" href="{esc(item['url'])}" aria-label="View {esc(item['title'])}">{photo(item)}{badge}</a>
       <div class="product-body"><p class="product-category">{esc(item['category'])} · {location}</p><h3><a href="{esc(item['url'])}">{esc(item['title'])}</a></h3>
       <div class="specs">{chips}</div>
@@ -221,10 +223,13 @@ for item in items:
     kind=product_type(item)
     name=part_name(item)
     order_item=is_orderable(item)
+    sold_item=item.get('status')=='sold'
     collection_path='available-to-order.html' if order_item else 'inventory.html?type='+quote(kind)
     collection_label='Available to order' if order_item else kind
     location_text='Available through Better Beds; not at our Dallas shop yet.' if order_item else 'Inventory at Better Beds in Dallas, Texas.'
+    if sold_item: location_text='Previously listed by Better Beds in Dallas, Texas.'
     order_notice='<div class="order-notice"><strong>Available to order — not at our shop yet.</strong><p>Confirm source availability, final price and expected arrival. We must collect this bed before you can pick it up in Dallas. An inquiry does not reserve it or place an order.</p></div>' if order_item else ''
+    sold_notice='<div class="sold-notice"><strong>Sold</strong><p>This item has sold. Its photos and details remain as a past inventory listing.</p></div>' if sold_item else ''
     detail_fields=[('Model years',item['years']),('Truck',item['make']+' '+item['models'])]
     if kind=='Beds':
         detail_fields+=[('Bed length',item.get('bedLength','')),('Bed style',item.get('bedStyle',''))]
@@ -234,8 +239,12 @@ for item in items:
     contact_label='Text about these '+name if name in ('lights','taillights') else 'Text about this '+name
     pickup_text='Arrange a time at 3123 Cartwright Street. Bring a suitable truck or trailer and tie-downs. Forklift loading is available.' if kind=='Beds' else 'Call or text before traveling to confirm availability and arrange pickup at 3123 Cartwright Street, Dallas, Texas.'
     if order_item: pickup_text='This bed has not arrived at our Dallas shop. We must collect it first. Confirm expected arrival and wait until we tell you the bed is ready before traveling or booking freight.'
+    if sold_item: pickup_text='This item has sold. Browse current inventory for available beds and parts.'
+    contact_actions=(button('Browse current inventory','inventory.html')+button('Ask about current stock',SMS,'outline')) if sold_item else (button(contact_label,product_sms(item))+button('Call us','tel:2145248401','outline'))
+    stock_note='This is a sold listing. Contact us about items in our current inventory.' if sold_item else 'Send your truck details so we can confirm exact fitment. Call/text before traveling.'
+    price_note='Last listed price · '+availability_label if sold_item else item['includes']+' · '+availability_label
     fitment_text='Confirm model year, bed length, and single rear wheel or dually configuration. Installation and removal are arranged separately.' if kind=='Beds' else 'Confirm model year and the exact part configuration, features, and included components before buying. Installation is arranged separately.'
-    body=f'''<section class="section"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="{collection_path}">{esc(collection_label)}</a><span aria-hidden="true">/</span><span>{esc(item['title'])}</span></nav><div class="product-detail">{gallery(item)}<div class="detail-copy"><span class="tag {'order-tag' if order_item else 'takeoff'}">{esc('Available to order' if order_item else item['category'])}</span><h1>{esc(item['title'])}</h1><p>{esc(item['color'])}. {esc(item['condition'])}. {esc(item['includes'])}.</p>{order_notice}<div class="product-price">{esc(price_label(item))}<small>{esc(item['includes'])} · {esc(availability_label)}</small></div><dl>{details}</dl><div class="actions">{button(contact_label,product_sms(item))}{button('Call us','tel:2145248401','outline')}</div><p class="stock-note">Send your truck details so we can confirm exact fitment. Call/text before traveling.</p></div></div></div></section>
+    body=f'''<section class="section"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="{collection_path}">{esc(collection_label)}</a><span aria-hidden="true">/</span><span>{esc(item['title'])}</span></nav>{sold_notice}<div class="product-detail">{gallery(item)}<div class="detail-copy"><span class="tag {'sold-tag' if sold_item else ('order-tag' if order_item else 'takeoff')}">{esc('Sold' if sold_item else ('Available to order' if order_item else item['category']))}</span><h1>{esc(item['title'])}</h1><p>{esc(item['color'])}. {esc(item['condition'])}. {esc(item['includes'])}.</p>{order_notice}<div class="product-price">{esc(price_label(item))}<small>{esc(price_note)}</small></div><dl>{details}</dl><div class="actions">{contact_actions}</div><p class="stock-note">{esc(stock_note)}</p></div></div></div></section>
 <section class="section soft"><div class="wrap info-grid"><article class="info-card"><span class="eyebrow">01 · What’s included</span><h3>{esc(item['includes'])}.</h3><p>Confirm the listed contents and any hardware with us before purchase. Other parts are sold separately unless explicitly included.</p></article><article class="info-card"><span class="eyebrow">02 · Pickup</span><h3>Pick up in Dallas.</h3><p>{pickup_text}</p></article><article class="info-card"><span class="eyebrow">03 · Fitment</span><h3>Check your specific truck.</h3><p>{fitment_text}</p></article></div></section>{cta()}'''
     feature_text=(' '+feature_summary(item)+'.') if item.get('features') else ''
     product={'@context':'https://schema.org','@type':'Product','@id':ORIGIN+item['url']+'#product','url':ORIGIN+item['url'],'name':item['title']+' — '+item['color']+', '+item['includes'],'description':f'{item["title"]}, {item["color"].lower()}, {item["condition"].lower()}, {item["includes"].lower()}.{feature_text} {location_text} {availability_label}. Confirm exact fitment.','brand':{'@type':'Brand','name':item['make']},'color':item['color'],'category':item['category'],'additionalProperty':[{'@type':'PropertyValue','name':label,'value':value} for label,value in product_properties(item)],'offers':{'@type':'Offer','url':ORIGIN+item['url'],'price':item['price'],'priceCurrency':item['currency'],'availability':'https://schema.org/'+availability,'seller':{'@id':ORIGIN+'#business'}}}
@@ -262,6 +271,8 @@ if used_beds:
     body+=f'''<section class="section"><div class="wrap"><div class="inventory-filters"><label>Search used beds<input type="search" data-inventory-search aria-label="Search used beds" placeholder="Try short bed, black, or 6 foot 9 inch"></label><label>Make<select data-filter-make><option value="">All makes</option>{make_options}</select></label><label>Color<select data-filter-color><option value="">All colors</option>{used_colors}</select></label></div><div class="search-summary"><span class="listing-count" data-inventory-count role="status" aria-live="polite">{len(used_beds)} listings</span><button class="button outline" type="button" data-clear-search>Clear filters</button></div><div class="inventory-grid catalog-grid">{cards(used_beds)}<div class="empty-state" data-inventory-empty hidden><h2>No used beds match those filters.</h2><p>Try another search or clear the filters.</p></div></div><p class="stock-note">Only listed beds are offered for sale. Confirm the individual bed’s condition, included parts, availability and pickup before traveling.</p></div></section>'''
 else:
     body+='<section class="section"><div class="wrap empty-state"><h2>More used beds will be listed when ready.</h2><p>Browse current inventory or contact us about an existing listing.</p></div></section>'
+if sold_beds:
+    body+=f'''<section class="section soft" id="sold-beds"><div class="wrap"><p class="eyebrow">Past inventory</p><h2>Sold beds</h2><p class="sold-history-note">These beds have sold. Browse their original photos and details to see examples of beds we’ve stocked. Prices shown are the last listed asking prices.</p><div class="inventory-grid">{cards(sold_beds)}</div></div></section>'''
 used_collection={'@context':'https://schema.org','@type':'CollectionPage','name':'Used Truck Beds for Sale','url':ORIGIN+'used-beds.html','mainEntity':{'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':i,'url':ORIGIN+item['url']} for i,item in enumerate(used_beds,1)]}}
 page('used-beds.html','Used Truck Beds for Sale','Shop listed used truck beds for sale at Better Beds in Dallas. See actual photos, condition, bed length, features, included parts and pricing.',body+cta(),'used-beds.html',[used_collection])
 

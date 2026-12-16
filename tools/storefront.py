@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import quote
 import html,json,re
 
-VERSION='20261113-sales-only-v1'
+VERSION='sold-history-v1'
 
 def build_storefront(root,items,business_schema,version=VERSION):
     ROOT=Path(root)
@@ -14,6 +14,7 @@ def build_storefront(root,items,business_schema,version=VERSION):
     available=[i for i in items if i['status']=='available']
     orders=[i for i in items if i['status']=='available_to_order']
     used=[i for i in available if i['productType']=='Beds' and i['condition'] in ('Gently used','Used condition','Refurbished')]
+    retained_sold_beds=[i for i in items if i['status']=='sold' and i['productType']=='Beds' and i.get('keepSoldListing')]
     types=['Beds','Tailgates','Bumpers','Lights']
     counts={t:sum(i['productType']==t for i in available) for t in types}
     SMS='sms:2145248401?body='+quote('Hi Better Beds, I’m interested in a bed or part from your inventory. My truck details are: ')
@@ -96,7 +97,8 @@ def build_storefront(root,items,business_schema,version=VERSION):
     makes=''.join(f'<option value="{m}">{m}</option>' for m in ['Ford','Ram','Chevy','GMC'])
     colors=''.join(f'<option value="{esc(c)}">{esc(c)}</option>' for c in sorted({i['color'] for i in available}))
     ordered=sorted(available,key=lambda i:types.index(i['productType']))
-    inventory=f'''<section class="catalog-intro"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Inventory</span></nav><div class="catalog-title-row"><div><h1>Truck beds &amp; parts in stock</h1><p>Browse by truck, bed length, or part. Dallas pickup.</p></div><a class="catalog-contact" href="{SMS}">Need a hand? Text us</a></div><div class="stock-navigation"><span aria-current="page">On-hand inventory</span><a href="available-to-order.html">Available to order <small>{len(orders)}</small></a><a href="used-beds.html">Used beds <small>{len(used)}</small></a></div></div></section>
+    sold_navigation='<a href="used-beds.html#sold-beds">Sold beds</a>' if retained_sold_beds else ''
+    inventory=f'''<section class="catalog-intro"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Inventory</span></nav><div class="catalog-title-row"><div><h1>Truck beds &amp; parts in stock</h1><p>Browse by truck, bed length, or part. Dallas pickup.</p></div><a class="catalog-contact" href="{SMS}">Need a hand? Text us</a></div><div class="stock-navigation"><span aria-current="page">On-hand inventory</span><a href="available-to-order.html">Available to order <small>{len(orders)}</small></a><a href="used-beds.html">Used beds <small>{len(used)}</small></a>{sold_navigation}</div></div></section>
     <section class="catalog-section"><div class="wrap"><div class="catalog-controls"><div class="inventory-types" role="group" aria-label="Part type">{tabs}</div><div class="inventory-filters"><label class="search-label">Search inventory<input type="search" data-inventory-search aria-label="Search inventory" placeholder="Try F-250, 8 foot, short bed, or tailgate"></label><label>Make<select data-filter-make><option value="">All makes</option>{makes}</select></label><label>Color<select data-filter-color><option value="">All colors</option>{colors}</select></label></div></div><div class="search-summary"><span data-inventory-count role="status" aria-live="polite">{len(available)} listings</span><button type="button" class="clear-filters" data-clear-search>Clear filters</button></div><div class="product-grid catalog-grid">{''.join(card(i) for i in ordered)}<div class="empty-state" data-inventory-empty hidden><h2>No listings match those filters.</h2><p>Try another search or clear the filters. Beds not yet collected are listed separately under Available to Order.</p><a class="text-link" href="available-to-order.html">View available-to-order beds</a></div></div><p class="catalog-note">Prices apply to the contents stated in each listing. Confirm availability and exact fitment before traveling. Counts show listings, not quantities.</p></div></section>
     <section class="catalog-help"><div class="wrap"><div><h2>Have a question about a listing?</h2><p>Send the item and your truck details. We’ll check it with you.</p></div><div class="actions">{button('Text Better Beds',SMS)}{button('How pickup works','process.html',True)}</div></div></section>'''
     document('inventory.html','On-hand truck bed & part inventory',inventory)

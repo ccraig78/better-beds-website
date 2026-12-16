@@ -14,10 +14,15 @@ robots.parse((ROOT/'robots.txt').read_text().splitlines())
 
 class Links(HTMLParser):
     def __init__(self,source):
-        super().__init__(); self.links=[]; self.feed(source)
+        super().__init__(); self.links=[]; self.sold_links=[]; self.in_sold=False; self.feed(source)
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
-        if tag=='a': self.links.append(a.get('href'))
+        if tag=='article': self.in_sold='data-sold-item' in a
+        if tag=='a':
+            self.links.append(a.get('href'))
+            if self.in_sold: self.sold_links.append(a.get('href'))
+    def handle_endtag(self,tag):
+        if tag=='article': self.in_sold=False
 
 terms=r'\brepair(?:s|ed|ing)?\b|\b(?:re)?paint(?:s|ed|ing)?\b|\brefinish(?:ed|ing)?\b|\brestoration\b|\bbody[ -]?work\b|prepared older|older inventory'
 def check_sales_copy(source,label):
@@ -49,7 +54,10 @@ for name in ['data/faq-knowledge.json','.well-known/agent.json','llms.txt']:
 items=json.loads((ROOT/'data/inventory.json').read_text())['items']
 expected={item['url'] for item in items if item['status']=='available' and item.get('productType','Beds')=='Beds' and item['condition'] in ['Gently used','Used condition','Refurbished']}
 source=(ROOT/'used-beds.html').read_text()
-actual=set(Links(source).links).intersection({item['url'] for item in items})
+page=Links(source)
+sold_expected={item['url'] for item in items if item.get('status')=='sold' and item.get('productType','Beds')=='Beds' and item.get('keepSoldListing')}
+assert set(page.sold_links)==sold_expected,(set(page.sold_links),sold_expected)
+actual=(set(page.links)-set(page.sold_links)).intersection({item['url'] for item in items})
 assert actual==expected,(actual,expected)
 assert 'https://betterbeds.pro/used-beds.html' in sitemap
 assert '<meta name="robots" content="index, follow, max-image-preview:large">' in source
