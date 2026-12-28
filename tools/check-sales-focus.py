@@ -5,9 +5,10 @@ from pathlib import Path
 from urllib.robotparser import RobotFileParser
 import json
 import re
+from work_showcase import DESCRIPTION
 
 ROOT=Path(__file__).resolve().parents[1]
-retired={'older-beds.html','before-after.html','repair-example.html','truck-bed-repair.html','services.html','gallery.html'}
+retired={'older-beds.html','before-after.html','repair-example.html','truck-bed-repair.html','services.html'}
 sitemap=(ROOT/'sitemap.xml').read_text()
 robots=RobotFileParser()
 robots.parse((ROOT/'robots.txt').read_text().splitlines())
@@ -35,6 +36,15 @@ def check_sales_copy(source,label):
 
 for path in ROOT.glob('*.html'):
     source=path.read_text()
+    if path.name=='gallery.html':
+        assert DESCRIPTION in source
+        assert '<meta name="robots" content="noindex, follow">' in source
+        assert 'gallery.html' not in sitemap
+        archive=json.loads((ROOT/'data/work-gallery.json').read_text())['photos']
+        links=Links(source).links
+        assert len(archive)==len(set(photo['src'] for photo in archive))==71
+        assert all(links.count(photo['src'])==1 and (ROOT/photo['src']).is_file() for photo in archive)
+        source=re.sub(r'(<img [^>]*?) alt="[^"]*"',r'\1',source.replace(DESCRIPTION,''))
     check_sales_copy(source,path.name)
     if path.name in retired:
         assert '<meta name="robots" content="noindex, follow">' in source,path.name
@@ -62,6 +72,8 @@ assert actual==expected,(actual,expected)
 assert 'https://betterbeds.pro/used-beds.html' in sitemap
 assert '<meta name="robots" content="index, follow, max-image-preview:large">' in source
 assert 'used-beds.html' in Links((ROOT/'index.html').read_text()).links
+for name in ['index.html','inventory.html','used-beds.html','contact.html']:
+    assert 'gallery.html' in Links((ROOT/name).read_text()).links,name
 profile=json.loads((ROOT/'.well-known/agent.json').read_text())
 assert profile['used_beds_url']=='https://betterbeds.pro/used-beds.html'
 assert any(service['name']=='Used truck bed sales' for service in profile['services'])
@@ -69,6 +81,6 @@ assert (ROOT/'_config.yml').read_text().count('exclude:')==1
 assert 'stock_preparation' not in profile
 assert not any(entry['id']=='stock-preparation' for entry in json.loads((ROOT/'data/faq-knowledge.json').read_text())['entries'])
 config=(ROOT/'_config.yml').read_text()
-for folder in ['assets/images/gallery','assets/images/before-after']:assert '  - '+folder in config,folder+': historical photos still published'
-for name in ['work-gallery.js','data/work-gallery.json']:assert not (ROOT/name).exists(),name+': obsolete public gallery asset'
-print(f'PASS: sales-only public content/metadata, {len(retired)} crawlable noindex retired URLs, unpublished work photos, and {len(expected)} correctly filtered used-bed listing(s).')
+assert '  - assets/images/gallery' not in config
+assert '  - assets/images/before-after' in config
+print(f'PASS: sales-only public content/metadata, {len(retired)} crawlable noindex retired URLs, historical gallery with 71 photos, and {len(expected)} correctly filtered used-bed listing(s).')

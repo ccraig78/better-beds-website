@@ -6,9 +6,11 @@ from pathlib import Path
 from urllib.parse import quote
 import html,json,re
 
+from work_showcase import DESCRIPTION as GALLERY_DESCRIPTION, render_gallery
+
 VERSION='sold-history-v1'
 
-def build_storefront(root,items,business_schema,version=VERSION):
+def build_storefront(root,items,business_schema,version=VERSION,archive=None):
     ROOT=Path(root)
     esc=lambda x:html.escape(str(x),quote=True)
     available=[i for i in items if i['status']=='available']
@@ -60,7 +62,7 @@ def build_storefront(root,items,business_schema,version=VERSION):
      <div class="product-body"><h3><a href="{i['url']}">{esc(card_title(i))}</a></h3><p class="product-meta">{esc(' · '.join(meta))}</p><p class="product-facts"><span>{esc(i['condition'])}</span><span>{esc(i['includes'])}</span></p>{'<p class="product-features">'+esc(' · '.join(highlights))+'</p>' if highlights else ''}<div class="product-bottom"><strong class="product-price">${i['price']:,.0f}</strong><a class="details-link" href="{i['url']}">View details <span aria-hidden="true">›</span></a></div></div></article>'''
 
     def header(active):
-     links=[('inventory.html','Inventory'),('available-to-order.html','Available to order'),('used-beds.html','Used beds'),('process.html','How to buy'),('contact.html','Contact')]
+     links=[('inventory.html','Inventory'),('available-to-order.html','Available to order'),('used-beds.html','Used beds'),('process.html','How to buy'),('gallery.html','Gallery'),('contact.html','Contact')]
      nav=''.join(f'<a href="{p}"'+(' aria-current="page"' if p==active else '')+f'>{label}</a>' for p,label in links)
      return f'''<div class="utility"><div class="wrap"><span>Truck beds &amp; factory takeoff parts</span><span>Dallas, Texas · Pickup available</span></div></div><header class="site-header"><div class="wrap header-inner"><a class="brand" href="index.html" aria-label="Better Beds home"><img src="assets/images/logo.png" alt="Better Beds" width="768" height="333"></a><nav class="site-nav" id="site-nav" aria-label="Primary navigation">{nav}<a class="mobile-faq" href="faq.html">FAQ</a></nav><div class="header-contact"><a class="header-phone" href="tel:2145248401"><span class="desktop-phone">214-524-8401</span><span class="mobile-call">Call</span></a>{button('Text us',SMS)}<button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div></div></header>'''
 
@@ -71,8 +73,12 @@ def build_storefront(root,items,business_schema,version=VERSION):
     def document(path,title,body):
      canonical='https://betterbeds.pro/' if path=='index.html' else 'https://betterbeds.pro/'+path
      descriptions={'index.html':'Shop new takeoff truck beds and parts, plus listed used beds, at Better Beds in Dallas. See actual photos, prices and included parts; arrange Dallas pickup.','inventory.html':'Browse on-hand truck beds, tailgates, bumpers and lights in Dallas. Filter Ford, Ram, Chevy and GMC listings by part, make, color and exact bed length.'}
-     description=descriptions[path]
-     (ROOT/path).write_text(f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Better Beds Dallas</title><meta name="description" content="{esc(description)}"><meta name="robots" content="index, follow, max-image-preview:large"><meta name="theme-color" content="#303f80"><link rel="canonical" href="{canonical}"><meta property="og:site_name" content="Better Beds"><meta property="og:type" content="website"><meta property="og:title" content="{esc(title)} | Better Beds Dallas"><meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="https://betterbeds.pro/assets/images/logo.png"><meta name="twitter:card" content="summary"><link rel="icon" href="assets/images/better-beds-favicon.png"><link rel="stylesheet" href="storefront.css?v={version}">{schemas}{analytics}</head><body class="storefront"><a class="skip" href="#main">Skip to content</a>{header(path)}<main id="main">{body}</main>{footer()}<script src="script.js?v={version}" defer></script><script src="faq-widget.js?v={version}" defer></script></body></html>\n''')
+     is_gallery=path=='gallery.html'
+     description=GALLERY_DESCRIPTION if is_gallery else descriptions[path]
+     robots='noindex, follow' if is_gallery else 'index, follow, max-image-preview:large'
+     gallery_css='<link rel="stylesheet" href="work-gallery.css">' if is_gallery else ''
+     gallery_script='<script src="work-gallery.js" defer></script>' if is_gallery else ''
+     (ROOT/path).write_text(f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Better Beds Dallas</title><meta name="description" content="{esc(description)}"><meta name="robots" content="{robots}"><meta name="theme-color" content="#303f80"><link rel="canonical" href="{canonical}"><meta property="og:site_name" content="Better Beds"><meta property="og:type" content="website"><meta property="og:title" content="{esc(title)} | Better Beds Dallas"><meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="https://betterbeds.pro/assets/images/logo.png"><meta name="twitter:card" content="summary"><link rel="icon" href="assets/images/better-beds-favicon.png"><link rel="stylesheet" href="storefront.css?v={version}">{gallery_css}{schemas}{analytics}</head><body class="storefront"><a class="skip" href="#main">Skip to content</a>{header(path)}<main id="main">{body}</main>{footer()}<script src="script.js?v={version}" defer></script><script src="faq-widget.js?v={version}" defer></script>{gallery_script}</body></html>\n''')
 
     # HOME: a compact introduction, four category links and just three featured beds.
     hero=next((i for i in available if i['productType']=='Beds'),next(iter(available),None))
@@ -102,4 +108,6 @@ def build_storefront(root,items,business_schema,version=VERSION):
     <section class="catalog-section"><div class="wrap"><div class="catalog-controls"><div class="inventory-types" role="group" aria-label="Part type">{tabs}</div><div class="inventory-filters"><label class="search-label">Search inventory<input type="search" data-inventory-search aria-label="Search inventory" placeholder="Try F-250, 8 foot, short bed, or tailgate"></label><label>Make<select data-filter-make><option value="">All makes</option>{makes}</select></label><label>Color<select data-filter-color><option value="">All colors</option>{colors}</select></label></div></div><div class="search-summary"><span data-inventory-count role="status" aria-live="polite">{len(available)} listings</span><button type="button" class="clear-filters" data-clear-search>Clear filters</button></div><div class="product-grid catalog-grid">{''.join(card(i) for i in ordered)}<div class="empty-state" data-inventory-empty hidden><h2>No listings match those filters.</h2><p>Try another search or clear the filters. Beds not yet collected are listed separately under Available to Order.</p><a class="text-link" href="available-to-order.html">View available-to-order beds</a></div></div><p class="catalog-note">Prices apply to the contents stated in each listing. Confirm availability and exact fitment before traveling. Counts show listings, not quantities.</p></div></section>
     <section class="catalog-help"><div class="wrap"><div><h2>Have a question about a listing?</h2><p>Send the item and your truck details. We’ll check it with you.</p></div><div class="actions">{button('Text Better Beds',SMS)}{button('How pickup works','process.html',True)}</div></div></section>'''
     document('inventory.html','On-hand truck bed & part inventory',inventory)
+    if archive is not None:
+     document('gallery.html','Previous work gallery',render_gallery(archive))
     return ['index.html','inventory.html']

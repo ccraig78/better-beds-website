@@ -176,7 +176,7 @@ def stock_status(item):
 
 def page(path,title,description,body,active='',structured=None):
     PAGES.append(path)
-    nav=[('inventory.html','Inventory'),('available-to-order.html','Available to order'),('process.html','How to buy'),('used-beds.html','Used beds'),('faq.html','FAQ'),('contact.html','Contact')]
+    nav=[('inventory.html','Inventory'),('available-to-order.html','Available to order'),('process.html','How to buy'),('used-beds.html','Used beds'),('gallery.html','Gallery'),('faq.html','FAQ'),('contact.html','Contact')]
     navhtml=''.join(f'<a href="{link}"'+(' aria-current="page"' if link==active else '')+f'>{label}</a>' for link,label in nav)
     schemas=[schema_business()]+(structured or [])
     product=next((schema for schema in schemas if schema.get('@type')=='Product'),None)
@@ -203,7 +203,8 @@ def page(path,title,description,body,active='',structured=None):
     (ROOT/path).write_text(doc+'\n')
 
 # APPROVED STOREFRONT: homepage and on-hand catalog only.
-PAGES.extend(build_storefront(ROOT,items,schema_business()))
+archive=json.loads((ROOT/'data/work-gallery.json').read_text(encoding='utf-8'))
+PAGES.extend(build_storefront(ROOT,items,schema_business(),archive=archive))
 make_options=''.join(f'<option value="{make}">{make}</option>' for make in MAKES)
 
 # AVAILABLE TO ORDER: keep uncollected beds separate from on-hand inventory.
@@ -301,7 +302,7 @@ for path,target in redirects.items():
     (ROOT/path).write_text(f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Better Beds — Current Inventory</title><meta name="description" content="Better Beds now focuses on selling new takeoff truck beds and parts from current inventory in Dallas."><link rel="canonical" href="{ORIGIN+target}"><meta http-equiv="refresh" content="0;url={target}"></head><body><main><h1>Shop Better Beds inventory.</h1><p>We now focus on new takeoff beds and parts, with used beds offered through individual listings.</p><p><a href="{target}">Continue to Better Beds →</a></p></main></body></html>\n''')
 
 # Keep old bookmarks useful while asking crawlers to remove retired service URLs.
-retired=['older-beds.html','before-after.html','repair-example.html','truck-bed-repair.html','services.html','gallery.html']
+retired=['older-beds.html','before-after.html','repair-example.html','truck-bed-repair.html','services.html']
 for path in retired:
     (ROOT/path).write_text(f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shop Better Beds Inventory</title><meta name="robots" content="noindex, follow"><meta name="description" content="Browse current new takeoff beds, used beds and parts for sale at Better Beds in Dallas."></head><body><main><h1>Shop current Better Beds inventory.</h1><p>Browse listed truck beds and parts, with photos, condition details and prices.</p><p><a href="used-beds.html">Shop used beds →</a></p><p><a href="inventory.html">Shop all inventory →</a></p></main></body></html>\n''')
 

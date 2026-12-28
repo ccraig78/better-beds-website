@@ -34,7 +34,7 @@ Legacy shopping URLs direct visitors to current inventory. Retired service URLs 
 
 `used-beds.html` lists on-hand beds whose condition maps to UsedCondition or RefurbishedCondition. It excludes parts, new beds, order beds and sold beds. List additional used beds when ready for sale, with accurate condition details, actual photos and a confirmed price. Keep each product's existing URL.
 
-Public content and business metadata promote product sales only. The owner has withdrawn all commissioned work, including work on beds from our inventory. List finished beds only once their actual condition, photos, included components and price are ready. Do not publish Services, Previous Work or repair/paint offers in navigation, forms, FAQs, metadata, structured data or assistant summaries. `services.html`, `gallery.html` and the four earlier retired URLs are crawlable noindex pages directing visitors to current inventory, with no service content or photos. Exclude them from the sitemap. `python tools/check-sales-focus.py` guards this policy. Search engines control how quickly cached results change.
+Public content and business metadata focus on product sales. List finished beds once their condition, photos, included components and price are ready. Avoid commissioned repair and paint offers. The gallery at `gallery.html` shows previously sold beds and retains its historical noindex setting. The five retired service URLs remain crawlable noindex pages outside the sitemap. Run `python tools/check-sales-focus.py` to verify these rules.
 
 The hosting configuration excludes this README and `tools/` from the published website. Source and checks remain in GitHub.
 

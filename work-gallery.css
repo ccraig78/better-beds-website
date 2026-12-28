@@ -1,0 +1,58 @@
+.work-section { padding: 32px 0 48px; }
+.work-section h1 { font-size: clamp(2rem, 5vw, 2.625rem); }
+.work-lead { margin: 12px 0 28px; font-size: 1.125rem; }
+
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 18px;
+}
+.work-tile a {
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #eceef1;
+  overflow: hidden;
+}
+.work-tile img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+}
+.work-tile a:hover { border-color: var(--blue); }
+.work-archive { margin-top: 24px; }
+.work-archive summary { padding: 12px 0; color: var(--blue); font-weight: 700; cursor: pointer; }
+.work-archive[open] summary { margin-bottom: 12px; }
+
+.work-viewer {
+  width: min(1000px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: clamp(12px, 3vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: auto;
+}
+.work-viewer::backdrop { background: #101827d9; }
+.work-viewer-header,
+.work-viewer-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.work-viewer-header { margin-bottom: 12px; }
+.work-viewer-header h2 { margin: 0; font-size: 1.125rem; }
+.work-viewer button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--blue);
+  font: inherit;
+  cursor: pointer;
+}
+.work-viewer figure img {
+  width: 100%;
+  height: min(60dvh, 680px);
+  object-fit: contain;
+  background: #eceef1;
+}
+.work-viewer figcaption { padding: 10px 0; }
